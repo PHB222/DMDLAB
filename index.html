@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>DMD virtual genetic lab</title>
+<meta name="claude:search" content="Educational simulator for Duchenne muscular dystrophy genetic testing. Explore the DMD gene on Xp21 and its mutations, pick one of four fictional patient samples, press Run Analysis and read multiplex PCR gels, MLPA plots, sequencing traces and reports.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column lab notebook: reference, samples, bench, report */
+:root{--bg:#f3f6f8;--card:#fff;--ink:#14222e;--mute:#526474;--line:#d3dde4;--acc:#0b6e8a;--on:#fff;--bad:#b3261e;--warn:#8a5a00;--ok:#1d6b43;--soft:#e4f0f4;
+--d:"Space Grotesk",system-ui,sans-serif;--b:"Inter",system-ui,sans-serif;--m:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161d;--card:#16212b;--ink:#e5eef4;--mute:#9db0bf;--line:#2b3b48;--acc:#58c1dc;--on:#06232c;--bad:#ff8a80;--warn:#f0bd5c;--ok:#7bd3a3;--soft:#173441;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161d;--card:#16212b;--ink:#e5eef4;--mute:#9db0bf;--line:#2b3b48;--acc:#58c1dc;--on:#06232c;--bad:#ff8a80;--warn:#f0bd5c;--ok:#7bd3a3;--soft:#173441;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--b)}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--d);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2rem}h2{font-size:1.35rem;margin:36px 0 12px}h3{font-size:1.02rem;margin:0 0 8px}
+p{margin:6px 0;max-width:70ch}
+.mute{color:var(--mute);font-size:.88rem}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+nav button,.pick,.run{font:600 .9rem var(--b);cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:7px 12px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:4px 14px;margin:0}dt{color:var(--mute)}dd{margin:0;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--d)}
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:var(--m);fill:var(--ink)}
+code,.mono{font-family:var(--m);font-size:.9em}
+.samples{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.pick{text-align:left;font-weight:400;padding:12px}
+.pick b{display:block;font-family:var(--d);font-size:1.05rem}
+.pick[aria-pressed="true"]{border-color:var(--acc);background:var(--soft);box-shadow:inset 0 0 0 1px var(--acc)}
+.run{background:var(--acc);border-color:var(--acc);color:var(--on);font-size:1.05rem;padding:12px 26px}
+.run:disabled{opacity:.6;cursor:wait}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0}
+.gel{background:#0a1118;border-radius:8px;padding:8px}
+.gel text{fill:#cfe3ee}
+.tag{display:inline-block;font:600 .78rem var(--m);border:1px solid currentColor;border-radius:4px;padding:1px 7px}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+</style>
+<div class="wrap">
+<h1>DMD virtual genetic lab</h1>
+<p>Study the gene, choose a patient sample, then run an in-silico diagnostic workup for Duchenne muscular dystrophy.</p>
+<p class="mute">Teaching simulation. Patients are fictional and results are modelled. It cannot diagnose anyone.</p>
+<nav><button data-go="s1">1 Disease and gene</button><button data-go="s2">2 Mutations</button><button data-go="s3">3 Samples</button><button data-go="s4">4 Run analysis</button></nav>
+
+<h2 id="s1">1. Disease and gene</h2>
+<div class="grid">
+<section class="panel"><h3>Duchenne muscular dystrophy</h3><dl>
+<dt>Inheritance</dt><dd>X-linked recessive. Mostly affects boys; carrier females can have muscle or heart signs. About one third of cases arise from a new mutation.</dd>
+<dt>Frequency</dt><dd>About 1 in 3,500 to 5,000 male births</dd>
+<dt>Onset</dt><dd>Early childhood, usually 2 to 5 years</dd>
+<dt>Signs</dt><dd>Delayed walking, frequent falls, waddling gait, Gowers sign, calf enlargement, very high creatine kinase (CK)</dd>
+<dt>Course</dt><dd>Progressive weakness, loss of walking often in the early teens, then breathing and heart failure</dd>
+<dt>OMIM</dt><dd class="mono">310200</dd></dl></section>
+<section class="panel"><h3>The <i>DMD</i> gene</h3><dl>
+<dt>Location</dt><dd>X chromosome, short arm, <b>Xp21.2-p21.1</b></dd>
+<dt>GRCh38</dt><dd class="mono">chrX: ~31.1 to 33.3 Mb</dd>
+<dt>Size</dt><dd>About 2.2 Mb, one of the largest human genes</dd>
+<dt>Exons</dt><dd>79 (muscle isoform), mRNA about 14 kb</dd>
+<dt>Protein</dt><dd>Dystrophin, 3,685 amino acids, 427 kDa</dd>
+<dt>Function</dt><dd>Links the actin cytoskeleton to the muscle membrane and protects it during contraction</dd>
+<dt>Reference</dt><dd class="mono">NM_004006; OMIM 300377</dd></dl></section>
+</div>
+<div class="grid" style="margin-top:12px">
+<section class="panel"><h3>Chromosomal location</h3><div id="chrom"></div><p class="mute">Schematic X chromosome, not to exact band scale.</p></section>
+<section class="panel"><h3>Dystrophin domains</h3><div id="domains"></div><p class="mute">Exon boundaries of domains are approximate. Deletion hotspots: exons 45 to 55 (major) and 2 to 20 (minor).</p></section>
+</div>
+
+<h2 id="s2">2. Mutations and their consequences</h2>
+<p>The <b>reading-frame rule</b> predicts severity. If the lost or gained coding bases are not a multiple of 3, the frame shifts and dystrophin is usually absent (Duchenne). If they are a multiple of 3, a shortened, partly working protein is usually made (Becker). The rule has exceptions, about 1 in 10 cases.</p>
+<div class="panel scroll"><table><thead><tr><th>Mutation type (approx. share)</th><th>Example</th><th>Molecular consequence</th><th>Usual phenotype</th></tr></thead><tbody>
+<tr><td rowspan="3">Exon deletion (60 to 70%)</td><td class="mono">del exons 45–50</td><td>871 bp lost, frameshift</td><td>Duchenne</td></tr>
+<tr><td class="mono">del exon 52</td><td>118 bp lost, frameshift</td><td>Duchenne</td></tr>
+<tr><td class="mono">del exons 45–47</td><td>474 bp lost, in frame, shorter protein</td><td>Becker (milder)</td></tr>
+<tr><td>Exon duplication (7 to 11%)</td><td class="mono">dup exon 2</td><td>62 bp gained, frameshift if in tandem</td><td>Duchenne</td></tr>
+<tr><td rowspan="5">Small variants (20 to 30%)</td><td class="mono">c.8713C&gt;T p.(Arg2905*)</td><td>Nonsense: premature stop codon, mRNA decay</td><td>Duchenne</td></tr>
+<tr><td class="mono">c.10453_10454del p.(Leu3485Glufs*5)</td><td>Small deletion: frameshift</td><td>Duchenne</td></tr>
+<tr><td class="mono">c.3257dup p.(Gln1087Alafs*11)</td><td>Small insertion: frameshift</td><td>Duchenne</td></tr>
+<tr><td class="mono">c.7309+1G&gt;A</td><td>Splice donor lost: exon 50 predicted to be skipped, frameshift</td><td>Duchenne</td></tr>
+<tr><td class="mono">c.161T&gt;G p.(Leu54Arg)</td><td>Missense (rare): unstable actin-binding domain</td><td>Duchenne</td></tr>
+<tr><td>Deep intronic or complex rearrangement (rare)</td><td>Pseudoexon, inversion</td><td>Abnormal mRNA; may need RNA testing</td><td>Variable</td></tr>
+</tbody></table></div>
+
+<h2 id="s3">3. Patient samples</h2>
+<p>Each sample shows a different consequence. Select one to read its report.</p>
+<div class="samples" id="samples"></div>
+<div class="panel" id="history" style="margin-top:12px"></div>
+
+<h2 id="s4">4. Virtual diagnostic bench</h2>
+<p>The workflow follows clinical practice. <b>MLPA</b> counts the copies of all 79 exons and is the standard first test. <b>Multiplex PCR</b> is an older, cheaper screen for deletions in 18 targets. If no deletion or duplication is found, the gene is <b>sequenced</b>. <b>RT-PCR</b> on muscle RNA checks splicing.</p>
+<div class="bar"><button class="run" id="run">Run Analysis</button><span class="mute" id="status" role="status">All four samples and a healthy male control are loaded.</span></div>
+<div class="stack">
+<section class="panel"><h3>Test 1: multiplex PCR (all samples)</h3><div class="grid" id="gels"></div><p class="mute">A missing band means that exon is deleted. Reaction A uses the Chamberlain primer set and reaction B the Beggs set (Pm = muscle promoter). It cannot detect duplications or most small variants.</p></section>
+<div id="results" class="stack" hidden>
+<section class="panel"><h3>Summary of all samples</h3><div class="scroll" id="summary"></div></section>
+<section class="panel"><h3 id="mTitle"></h3><div class="scroll"><div id="mlpa" style="min-width:640px"></div></div><p id="mText"></p></section>
+<section class="panel" id="frameBox"></section>
+<section class="panel" id="seqBox"></section>
+<section class="panel" id="rtBox"></section>
+<section class="panel" id="report"></section>
+</div></div>
+
+<h2>Limits of this simulation</h2>
+<p class="mute">Band positions, MLPA noise and sequence traces are generated by the page. Bases around each variant in the traces are illustrative, not the real reference sequence. RT-PCR product sizes are hypothetical. A real laboratory confirms a single-exon deletion by a second method, interprets variants under ACMG guidelines and offers genetic counselling and family carrier testing. Treatment notes reflect information up to late 2026 and mostly refer to US approvals.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LEN={43:173,44:148,45:176,46:148,47:150,48:186,49:102,50:109,51:233,52:118,53:212,54:155,55:190};
+const P=[
+{id:"P1",name:"Frameshift deletion",age:"4-year-old boy",hist:"Frequent falls, Gowers sign, large calves. CK 18,500 U/L.",del:[45,46,47,48,49,50],v:"Hemizygous deletion of exons 45–50",cons:"Reading frame disrupted",pheno:"Duchenne",cls:"bad",prot:"Dystrophin absent or trace",
+ note:"The genotype is amenable to exon 51 skipping (eteplirsen has US accelerated approval). Z-rostudirsen, also for exon 51, was under FDA review in late 2026."},
+{id:"P2",name:"Premature stop codon",age:"5-year-old boy",hist:"Toe walking, difficulty climbing stairs. CK 14,200 U/L.",del:[],v:"c.8713C>T p.(Arg2905*), exon 59",cons:"Nonsense: protein synthesis stops early",pheno:"Duchenne",cls:"bad",prot:"Dystrophin absent or trace",
+ note:"No approved exon-skipping drug targets this variant. Ataluren, a stop-codon read-through drug, is not FDA approved and its EU authorisation was not renewed in 2025."},
+{id:"P3",name:"Splice-site defect",age:"3-year-old boy",hist:"Late walking (19 months), mild speech delay. CK 21,000 U/L.",del:[],v:"c.7309+1G>A, intron 50",cons:"Exon 50 skipped from mRNA, then frameshift",pheno:"Duchenne",cls:"bad",prot:"Dystrophin absent or trace",
+ note:"Skipping exon 51 as well would restore the frame in theory (109 + 233 = 342 bp). This needs testing on patient cells; approved eligibility is normally based on exon deletions."},
+{id:"P4",name:"In-frame deletion",age:"14-year-old boy",hist:"Exercise cramps, mild hip weakness, still walks well. CK 4,800 U/L.",del:[45,46,47],v:"Hemizygous deletion of exons 45–47",cons:"Reading frame kept: shorter dystrophin",pheno:"Becker",cls:"warn",prot:"Shortened dystrophin (about 410 kDa), may be reduced",
+ note:"Duchenne exon-skipping and gene therapies are not indicated. Regular heart checks are essential, as cardiomyopathy can be significant even with mild weakness."}];
+let sel=0,done=false,busy=false;
+
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>$(b.dataset.go).scrollIntoView({behavior:"smooth"}));
+const svg=(w,h,body,label)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${label}">${body}</svg>`;
+const rect=(x,y,w,h,f,extra="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`;
+const tx=(x,y,s,extra="")=>`<text x="${x}" y="${y}" font-size="11" ${extra}>${s}</text>`;
+const mid='text-anchor="middle"';
+
+$("chrom").innerHTML=svg(340,120,
+ rect(10,40,115,30,"var(--soft)",'rx="15" stroke="var(--mute)"')+rect(131,40,199,30,"var(--soft)",'rx="15" stroke="var(--mute)"')+
+ `<circle cx="128" cy="55" r="7" fill="var(--mute)"/>`+[30,85,170,215,265].map(x=>rect(x,41,16,28,"var(--line)")).join("")+
+ rect(55,36,12,38,"var(--bad)")+tx(61,24,"DMD, Xp21",mid)+tx(60,95,"p (short) arm",mid)+tx(230,95,"q (long) arm",mid)+tx(128,115,"centromere",mid),"X chromosome with DMD at Xp21");
+
+$("domains").innerHTML=(()=>{const D=[["Actin binding",1,8,"var(--acc)"],["Central rod: 24 spectrin repeats",9,61,"var(--line)"],["Cysteine rich",62,69,"var(--warn)"],["C-terminal",70,79,"var(--mute)"]];
+ const x=e=>10+(e-1)*4;let s="";D.forEach((d,i)=>{s+=rect(x(d[1]),14,(d[2]-d[1]+1)*4-1,26,d[3]);s+=rect(10,64+i*18,10,10,d[3])+tx(26,73+i*18,`${d[0]} (exons ${d[1]}–${d[2]})`)});
+ s+=rect(x(45),44,44,5,"var(--bad)")+rect(x(2),44,76,5,"var(--bad)")+tx(10,60,"exon 1")+tx(326,60,"79",'text-anchor="end"');return svg(340,135,s,"Dystrophin protein domains")})();
+
+function gel(title,targets){const L=[["Ladder"],["Ctrl",[]],...P.map(p=>[p.id,p.del])];
+ const y=bp=>40+(Math.log(650)-Math.log(bp))/(Math.log(650)-Math.log(100))*270;
+ let s=tx(200,14,title,mid);
+ L.forEach((l,i)=>{const cx=72+i*55;s+=tx(cx,30,l[0],mid)+rect(cx-18,34,36,4,"#33495a");
+  if(!done&&!busy)return;
+  const bands=i?targets.filter(t=>!l[1].includes(t[0])).map(t=>t[1]):[600,500,400,300,200,100];
+  bands.forEach(b=>s+=`<rect class="band" x="${cx-18}" y="${y(b)}" width="36" height="3" rx="1" fill="${i?"#6dffb0":"#9fb8c8"}" data-y="${y(b)}"/>`)});
+ let last=0;[...targets].sort((a,b)=>b[1]-a[1]).forEach(t=>{const ly=Math.max(y(t[1])+4,last+11);last=ly;
+  s+=`<line x1="381" x2="395" y1="${y(t[1])+1.5}" y2="${ly-3}" stroke="#557084"/>`+tx(398,ly,`${t[0]==="Pm"?"Pm":"ex"+t[0]} ${t[1]}`,'font-size="9"')});
+ [600,500,400,300,200,100].forEach(b=>s+=tx(46,y(b)+5,b,'text-anchor="end" font-size="9"'));
+ return `<div class="gel scroll">${svg(462,325,s,title+" gel")}</div>`}
+const A=[[45,547],[48,506],[19,459],[17,416],[51,388],[8,360],[12,331],[44,268],[4,196]];
+const B=[["Pm",535],[3,410],[43,357],[50,271],[13,238],[6,202],[47,181],[60,139],[52,113]];
+const drawGels=()=>$("gels").innerHTML=gel("Reaction A (bp)",A)+gel("Reaction B (bp)",B);
+
+function mlpa(p){const base=138,h=60;let s="";
+ [0,1,2].forEach(v=>s+=`<line x1="30" x2="822" y1="${base-v*h}" y2="${base-v*h}" stroke="var(--line)"/>`+tx(22,base-v*h+4,v.toFixed(1),'text-anchor="end"'));
+ for(let e=1;e<=79;e++){const gone=p.del.includes(e),r=gone?0:1+Math.sin(e*12.9+p.id.charCodeAt(1))*.08,x=32+(e-1)*10;
+  s+=gone?rect(x,base-3,7,3,"var(--bad)"):rect(x,base-r*h,7,r*h,"var(--acc)");
+  if(e===1||e%10===0||e===79)s+=tx(x+3,154,e,mid)}
+ s+=tx(427,170,"DMD exon",mid);
+ $("mlpa").innerHTML=svg(830,176,s,"MLPA dosage ratio by exon");
+ $("mTitle").textContent=`Test 2: MLPA copy-number plot, ${p.id}`;
+ $("mText").innerHTML=p.del.length?`<b class="bad">Exons ${p.del[0]}–${p.del.at(-1)} have a ratio of 0</b>: deleted. A normal male exon reads about 1.0 (one X chromosome).`:`All 79 exons read about 1.0: <b>no deletion or duplication</b>. Continue to sequencing.`}
+
+function frame(p){const box=$("frameBox"),lost=p.del.length?p.del:p.id==="P3"?[50]:null;
+ if(!lost){box.innerHTML=`<h3>Reading-frame check</h3><p>No exons are lost. The premature <code>TGA</code> stop at codon 2905 of 3,685 ends translation before the cysteine-rich and C-terminal domains.</p>`;return}
+ const n=lost.reduce((a,e)=>a+LEN[e],0),r=n%3;let s="";
+ Object.keys(LEN).map(Number).forEach((e,i)=>{const x=4+i*48,g=lost.includes(e);
+  s+=rect(x,18,44,30,g?"none":"var(--soft)",`stroke="${g?"var(--bad)":"var(--acc)"}" ${g?'stroke-dasharray="4 3"':""}`)+tx(x+22,37,e,mid)+tx(x+22,63,LEN[e],mid)});
+ box.innerHTML=`<h3>Reading-frame check</h3><div class="scroll"><div style="min-width:560px">${svg(630,70,s,"Exons 43 to 55 with lost exons dashed")}</div></div>
+ <p class="mono">${lost.map(e=>LEN[e]).join(" + ")} = ${n} bp; ${n} ÷ 3 leaves remainder ${r}</p>
+ <p><b class="${r?"bad":"ok"}">${r?"Out of frame":"In frame"}</b>${p.id==="P3"?" (exon 50 is present in DNA but predicted to be missing from mRNA).":"."} Numbers under the boxes are exon lengths in bp.</p>`}
+
+const COL={A:"var(--ok)",C:"var(--acc)",G:"var(--ink)",T:"var(--bad)"};
+function trace(label,seq,pos,alt){const s2=alt?seq.slice(0,pos)+alt+seq.slice(pos+1):seq;let s=tx(4,12,label);
+ [...s2].forEach((b,i)=>{const x=20+i*26;if(i===pos)s+=rect(x-13,18,26,88,"var(--soft)");
+  s+=`<path d="M${x-14} 80 C${x-5} 80 ${x-6} ${30+(i*7)%13} ${x} ${30+(i*7)%13} S${x+5} 80 ${x+14} 80" fill="none" stroke="${COL[b]}" stroke-width="1.6"/>`+tx(x,98,b,mid+` style="fill:${COL[b]};font-weight:600"`)});
+ return `<div class="scroll"><div style="min-width:480px">${svg(500,108,s,label+" sequencing trace")}</div></div>`}
+
+function seq(p){const box=$("seqBox");
+ if(p.del.length){box.innerHTML=`<h3>Test 3: sequencing</h3><p>Not required. MLPA already identified the causative deletion.</p>`;return}
+ const [ref,pos,alt,txt]=p.id==="P2"?["GATCTGCAGCGAGAAACT",9,"T","Exon 59, codon 2905: <code>CGA</code> (arginine) becomes <code>TGA</code> (stop)."]:["CTCTTCAAGGTAAGTATG",9,"A","The invariant <code>GT</code> at the start of intron 50 becomes <code>AT</code>."];
+ box.innerHTML=`<h3>Test 3: sequencing of all exons and splice sites</h3>${trace("Reference",ref,pos)}${trace(p.id+" (hemizygous)",ref,pos,alt)}<p>${txt}</p>`}
+
+function rt(p){const box=$("rtBox");box.hidden=p.id!=="P3";if(box.hidden)return;
+ const s=tx(70,16,"Control",mid)+tx(150,16,"P3",mid)+rect(45,40,50,4,"#6dffb0")+rect(125,88,50,4,"#6dffb0")+tx(190,45,"300 bp")+tx(190,93,"191 bp");
+ box.innerHTML=`<h3>Test 4: RT-PCR of muscle RNA (exon 49 to exon 51)</h3><div class="gel" style="max-width:280px">${svg(260,120,s,"RT-PCR gel: patient product is shorter")}</div><p>The patient product is 109 bp shorter, exactly the length of exon 50. This confirms the splicing effect.</p>`}
+
+function show(){const p=P[sel];
+ document.querySelectorAll(".pick").forEach((b,i)=>b.setAttribute("aria-pressed",i===sel));
+ $("history").innerHTML=`<h3>${p.id}: ${p.age}</h3><p>${p.hist}</p><p class="mute">${done?"Report is below the bench.":"Genotype is hidden until you run the analysis."}</p>`;
+ if(!done)return;mlpa(p);frame(p);seq(p);rt(p);
+ $("report").innerHTML=`<h3>Genetic report: ${p.id}</h3><dl><dt>Variant</dt><dd class="mono">${p.v.replace(/>/g,"&gt;")}</dd><dt>Consequence</dt><dd>${p.cons}</dd><dt>Prediction</dt><dd><span class="tag ${p.cls}">${p.pheno} muscular dystrophy</span></dd><dt>Dystrophin</dt><dd>${p.prot} (expected on muscle biopsy)</dd><dt>Management</dt><dd>${p.note}</dd>
+ <dt>Family</dt><dd>Offer carrier testing to the mother and at-risk female relatives.</dd></dl>
+ ${p.pheno==="Duchenne"?`<p class="mute">General Duchenne care includes corticosteroids, givinostat, and heart, lung and physiotherapy follow-up. Delandistrogene gene therapy (Elevidys) is limited to eligible walking patients aged 4 or older, carries a boxed safety warning and is contraindicated with exon 8 or 9 deletions.</p>`:""}`}
+
+$("samples").innerHTML=P.map((p,i)=>`<button class="pick" data-i="${i}"><b>${p.id}</b>${p.age}<br><span class="mute" id="tag${i}">Awaiting analysis</span></button>`).join("");
+document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;show()});
+
+function finish(){busy=false;done=true;drawGels();$("results").hidden=false;$("run").disabled=false;$("run").textContent="Run Analysis again";
+ $("status").textContent="Analysis complete. Select a sample above to see its detailed results.";
+ P.forEach((p,i)=>$("tag"+i).textContent=p.name);
+ const miss=(p,set)=>set.filter(t=>p.del.includes(t[0])).map(t=>t[0]);
+ $("summary").innerHTML=`<table><thead><tr><th>Sample</th><th>Multiplex PCR: missing exons</th><th>MLPA</th><th>Sequencing</th><th>Consequence</th><th>Prediction</th></tr></thead><tbody><tr><td>Control</td><td>None</td><td>Normal</td><td>Not required</td><td>Full-length dystrophin</td><td class="ok">Unaffected</td></tr>${P.map(p=>`<tr><td>${p.id}</td><td>${miss(p,[...A,...B]).sort((a,b)=>a-b).join(", ")||"None"}</td><td>${p.del.length?`del ${p.del[0]}–${p.del.at(-1)}`:"Normal"}</td><td class="mono">${p.del.length?"Not required":p.v.split(/[ ,]/)[0].replace(">","&gt;")}</td><td>${p.cons}</td><td class="${p.cls}">${p.pheno}</td></tr>`).join("")}</tbody></table>`;
+ show()}
+
+$("run").onclick=()=>{busy=true;done=false;$("results").hidden=true;$("run").disabled=true;
+ $("status").textContent="Amplifying DNA and running electrophoresis…";drawGels();
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return finish();
+ const els=[...document.querySelectorAll(".band")],t0=performance.now();
+ (function step(t){const k=Math.max(0,Math.min(1,(t-t0)/2200));els.forEach(e=>e.setAttribute("y",38+(e.dataset.y-38)*k));k<1?requestAnimationFrame(step):finish()})(t0)};
+drawGels();show();
+</script>
+</html>
